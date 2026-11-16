@@ -20,6 +20,7 @@ notify.wrap {
 
     triggerJob trigger: tasks,
       name: 'infra/build-jenkins-swarm-client',
+      retries: retries,
       parameters: [
         booleanParam(name: 'NO_PUSH', value: false),
         booleanParam(name: 'LATEST', value: true),
