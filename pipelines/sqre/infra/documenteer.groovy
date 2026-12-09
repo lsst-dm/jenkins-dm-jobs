@@ -44,8 +44,8 @@ notify.wrap {
   relImage = relImage ?: "${dockerRepo}:al9-${eupsTag}"
 
   def run = {
-    // The doc build and the ltd push must share one pod/workspace so that
-    // ltdPush can see the `_build/html` produced by runDocumenteer. Run both
+    // The doc build and the docverse push must share one pod/workspace so that
+    // docversePush can see the `_build/html` produced by runDocumenteer. Run both
     // inside a single release-image pod.
     util.insideK8sContainer(
       image: relImage,
@@ -95,10 +95,22 @@ notify.wrap {
               fingerprint: false,
             ])
 
+            // DM-57069: temporary safety net -- keep pushing to LTD for the
+            // first Docverse weekly. LTD runs first so the docs still get out
+            // (via the LTD -> Docverse mirror) if the direct upload fails.
+            // Docverse de-duplicates the mirrored copy. Remove after the
+            // first good Docverse run.
             util.ltdPush(
               ltdProduct: "pipelines",
               repoSlug: "lsst/pipelines_lsst_io",
               ltdSlug: ltdSlug,
+            )
+
+            util.docversePush(
+              org: 'rubin',
+              project: 'pipelines',
+              gitRef: ltdSlug,
+              eupsTag: eupsTag,
             )
           } // if
         } // stage

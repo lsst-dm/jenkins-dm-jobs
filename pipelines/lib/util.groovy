@@ -2078,6 +2078,62 @@ PYEOF
 } // ltdPush
 
 /**
+ * run `docverse upload` to push a doc build to Docverse
+ *
+ * Replacement for ltdPush. Runs in the caller's container -- the caller must
+ * produce the built HTML in the same pod/workspace (see documenteer.groovy).
+ *
+ * The docverse client needs python >= 3.12, which may be newer than the stack
+ * python in the release image, so it is run via `uvx`: a pinned version in a
+ * throwaway environment, with uv fetching its own python if needed.
+ *
+ * The git ref is a free-form edition label, exactly as the LTD slug always was
+ * (w_2026_46, d_2026_11_12, v30_0_12, ...). Do not pass dotted tags
+ * (w.2026.46), as Docverse would mint a parallel edition for them.
+ *
+ * @param p Map
+ * @param p.org String Docverse organization slug (required). Eg.: 'rubin'
+ * @param p.project String Docverse project slug (required). Eg.: 'pipelines'
+ * @param p.gitRef String edition label / git ref (required). Eg.: 'w_2026_46'
+ * @param p.eupsTag String EUPS tag that was documented (optional, provenance)
+ * @param p.dir String directory holding the built HTML (default '_build/html')
+ */
+def docversePush(Map p) {
+  requireMapKeys(p, [
+    'org',
+    'project',
+    'gitRef',
+  ])
+
+  withEnv([
+    "DOCVERSE_ORG=${p.org}",
+    "DOCVERSE_PROJECT=${p.project}",
+    "DOCVERSE_GIT_REF=${p.gitRef}",
+    "DOCVERSE_DIR=${p.dir ?: '_build/html'}",
+    "DOC_EUPS_TAG=${p.eupsTag ?: ''}",
+  ]) {
+    withCredentials([string(
+      credentialsId: 'docverse-pipelines-token',
+      variable: 'DOCVERSE_TOKEN',
+    )]) {
+      // --org/--project/--git-ref/--dir/--token are read from DOCVERSE_* env.
+      bash '''
+      source /opt/lsst/software/stack/loadLSST.bash
+      pip install --user uv
+      export PATH="${HOME}/.local/bin:${PATH}"
+
+      uvx docverse@1.0.0b5 upload \
+        --annotation ci_platform=jenkins \
+        --annotation eups_tag="${DOC_EUPS_TAG}" \
+        --annotation jenkins_job="${JOB_NAME}" \
+        --annotation jenkins_build_number="${BUILD_NUMBER}" \
+        --annotation jenkins_build_url="${BUILD_URL}"
+      '''
+    } // withCredentials
+  } // withEnv
+} // docversePush
+
+/**
  * Convert UNIX epoch (milliseconds) to a UTC formatted date/time string.
  * @param epoch Integer count of milliseconds since UNIX epoch
  * @return String UTC formatted date/time string
@@ -2123,9 +2179,9 @@ def void librarianPuppet(String cmd='install', String tag='2.2.3') {
  * run documenteer doc build
  *
  * Runs in the caller's container -- the caller must open the doc build pod
- * (see documenteer.groovy) so this build and the subsequent ltdPush share one
- * pod and thus one workspace (the produced `_build/html` must be visible to
- * ltdPush).
+ * (see documenteer.groovy) so this build and the subsequent docversePush share
+ * one pod and thus one workspace (the produced `_build/html` must be visible to
+ * docversePush).
  *
  * @param p Map
  * @param p.docTemplateDir String path to sphinx template clone (required)
