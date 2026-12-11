@@ -40,6 +40,7 @@ notify.wrap {
   String saveCacheTag    = params.SAVE_CACHE_TAG ?: ''
   String eupsTags        = params.EUPS_TAG ?: ''
   String eupspkgSource   = params.EUPSPKG_SOURCE ?: 'git'
+  String pythonPin       = params.PYTHON_PIN ?: ''
 
   // not a normally exposed job param
   Boolean versiondbPush = (! params.NO_VERSIONDB_PUSH?.toBoolean())
@@ -91,8 +92,8 @@ notify.wrap {
           LSST_NO_BINARY_FETCH:  nobinary,
           LSST_GLIBC_FLAG:       glibcFlag,
           LSST_PRODUCTS:         products,
-          LSST_PYTHON_VERSION:   lsstswConfig.python,
           LSST_SPLENV_REF:       splenvRef,
+          LSST_PYTHON_PIN:       pythonPin,
           LSST_REFS:             refs,
           LSST_ADD_RSP:          true,
           VERSIONDB_PUSH:        versiondbPush,

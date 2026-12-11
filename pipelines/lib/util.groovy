@@ -2195,6 +2195,7 @@ def runDocumenteer(Map p) {
  * @param p.parameters.PREP_ONLY Boolean Defaults to `false`.
  * @param p.parameters.SAVE_CACHE_TAG String Defaults to `''` (no cache upload).
  * @param p.parameters.SPLENV_REF String Optional
+ * @param p.parameters.PYTHON_PIN String Optional
  * @return manifestId String
  */
 def String runRebuild(Map p) {
@@ -2209,6 +2210,8 @@ def String runRebuild(Map p) {
     TIMEOUT: '12', // should be String
     PREP_ONLY: false,
     NO_BINARY_FETCH: true,
+    PYTHON_PIN: '',
+    NO_VERSIONDB_PUSH: false,
     PUBLISH: false,
     SAVE_CACHE_TAG: '',
   ] + p.parameters
@@ -2222,12 +2225,16 @@ def String runRebuild(Map p) {
           string(name: 'TIMEOUT', value: useP.parameters.TIMEOUT), // hours
           booleanParam(name: 'PREP_ONLY', value: useP.parameters.PREP_ONLY),
           booleanParam(name: 'PUBLISH', value: useP.parameters.PUBLISH),
+          booleanParam(name: 'NO_VERSIONDB_PUSH', value: useP.parameters.NO_VERSIONDB_PUSH),
           string(name: 'SAVE_CACHE_TAG', value: useP.parameters.SAVE_CACHE_TAG),
   ]
 
   // Optional parameter. Set 'em if you got 'em
   if (useP.parameters.SPLENV_REF) {
     jobParameters += string(name: 'SPLENV_REF', value: useP.parameters.SPLENV_REF)
+  }
+  if (useP.parameters.PYTHON_PIN) {
+    jobParameters += string(name: 'PYTHON_PIN', value: useP.parameters.PYTHON_PIN)
   }
   // EUPS distrib publish params -- only meaningful when PUBLISH is true.
   if (useP.parameters.EUPS_TAG) {

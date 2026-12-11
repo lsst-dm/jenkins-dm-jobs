@@ -30,11 +30,12 @@ notify.wrap {
   def retries         = 3
   def extraDockerTags = 'd_latest'
 
-  def gitTag       = null
-  def eupsTag      = null
-  def manifestId   = null
-  def stackResults = null
-  def cacheOk      = false
+  def gitTag          = null
+  def eupsTag         = null
+  def manifestId      = null
+  def manifestIdExp   = null
+  def stackResults    = null
+  def cacheOk         = false
 
   def lsstswConfig = scipipe.canonical.lsstsw_config
 
@@ -51,9 +52,35 @@ notify.wrap {
             PUBLISH: true,
             EUPS_TAG: "${eupsTag} d_latest",
             EUPSPKG_SOURCE: 'git',
+            NO_VERSIONDB_PUSH: false,
           ],
         )
       } // retry
+    } // stage
+  } // rebuildBranch
+
+  def rebuildExpBranch = {
+    stage('build experimental python') {
+      try {
+        retry(retries) {
+          manifestIdExp = util.runRebuild(
+            parameters: [
+              PRODUCTS: products,
+              BUILD_DOCS: false,
+              NO_BINARY_FETCH: true,
+              PUBLISH: false,
+              EUPS_TAG: "${eupsTag} d_latest",
+              EUPSPKG_SOURCE: 'git',
+              NO_VERSIONDB_PUSH: true,
+              PYTHON_PIN: scipipe.template.experimental_python[0]
+            ],
+          )
+        } // retry
+      } catch (e) {
+        // It is okay for experiment python to fail.
+        currentBuild.result = 'UNSTABLE'
+        echo "Experimental python build failed, leaving d_latest untouched: ${e}"
+      }
     } // stage
   } // rebuildBranch
 
@@ -108,6 +135,7 @@ notify.wrap {
     parallel([
       'rebuild':      rebuildBranch,
       'lsstsw cache': cacheBranch,
+      'build experimental python': rebuildExpBranch,
       failFast:       false,
     ])
 
