@@ -37,6 +37,14 @@ notify.wrap {
   def stackResults    = null
   def cacheOk         = false
 
+  // EXPERIMENTAL python. Each stage below runs for it only if the previous
+  // experimental stage succeeded, and a failure only marks the run UNSTABLE.
+  def expPython       = scipipe.template.experimental_python[0]
+  def expRebuildOk    = false
+  def expTarballsOk   = false
+  // parallel() needs String branch names, not GStrings
+  def expBranch       = "python ${expPython}".toString()
+
   def lsstswConfig = scipipe.canonical.lsstsw_config
 
   def rebuildBranch = {
@@ -72,10 +80,11 @@ notify.wrap {
               EUPS_TAG: "${eupsTag} d_latest",
               EUPSPKG_SOURCE: 'git',
               NO_VERSIONDB_PUSH: true,
-              PYTHON_PIN: scipipe.template.experimental_python[0]
+              PYTHON_PIN: expPython
             ],
           )
         } // retry
+        expRebuildOk = true
       } catch (e) {
         // It is okay for experiment python to fail.
         currentBuild.result = 'UNSTABLE'
@@ -178,34 +187,99 @@ notify.wrap {
     } // stage
 
     stage('build eups tarballs') {
-      util.buildTarballMatrix(
-        tarballConfigs: scipipe.tarball.build_config,
-        parameters: [
-          PRODUCTS: tarballProducts,
-          EUPS_TAG: eupsTag,
-          SMOKE: true,
-          RUN_SCONS_CHECK: true,
-          PUBLISH: true,
-        ],
-        retries: retries,
-      )
+      // The experimental tarballs are built from the same source eups tag as
+      // the default ones, so the two matrices run side by side. They publish
+      // under miniconda3-<miniver>-<splenv>-py<version>, so they cannot
+      // overwrite the default tarballs.
+      parallel([
+        'default python': {
+          util.buildTarballMatrix(
+            tarballConfigs: scipipe.tarball.build_config,
+            parameters: [
+              PRODUCTS: tarballProducts,
+              EUPS_TAG: eupsTag,
+              SMOKE: true,
+              RUN_SCONS_CHECK: true,
+              PUBLISH: true,
+            ],
+            retries: retries,
+          )
+        },
+        (expBranch): {
+          if (!expRebuildOk) {
+            echo "experimental python ${expPython} rebuild failed; skipping its tarballs"
+            return
+          }
+          try {
+            util.buildTarballMatrix(
+              tarballConfigs: scipipe.tarball.build_config,
+              parameters: [
+                PRODUCTS: tarballProducts,
+                EUPS_TAG: eupsTag,
+                SMOKE: true,
+                RUN_SCONS_CHECK: true,
+                PUBLISH: true,
+                PYTHON_PIN: expPython,
+              ],
+              retries: 1,
+            )
+            expTarballsOk = true
+          } catch (e) {
+            currentBuild.result = 'UNSTABLE'
+            echo "experimental python ${expPython} tarballs failed: ${e}"
+          }
+        },
+        failFast: false,
+      ])
     } // stage
     stage('update index files'){
       util.runIndexUpdate()
     } // stage
 
     stage('build stack image') {
-      retry(retries) {
-        stackResults = util.runBuildStack(
-          parameters: [
-            PRODUCTS: tarballProducts,
-            EUPS_TAG: eupsTag,
-            DOCKER_TAGS: extraDockerTags,
-            MANIFEST_ID: manifestId,
-            LSST_COMPILER: lsstswConfig.compiler,
-          ],
-        )
-      } // retry
+      parallel([
+        'default python': {
+          retry(retries) {
+            stackResults = util.runBuildStack(
+              parameters: [
+                PRODUCTS: tarballProducts,
+                EUPS_TAG: eupsTag,
+                DOCKER_TAGS: extraDockerTags,
+                MANIFEST_ID: manifestId,
+                LSST_COMPILER: lsstswConfig.compiler,
+              ],
+            )
+          } // retry
+        },
+        // Tagged al9-<eups tag>-py314, d_latest-py314, etc. Its result is not
+        // kept: everything triggered below tests the default-python image.
+        (expBranch): {
+          if (!expTarballsOk) {
+            echo "experimental python ${expPython} tarballs missing; skipping its image"
+            return
+          }
+          try {
+            retry(retries) {
+              util.runBuildStack(
+                parameters: [
+                  PRODUCTS: tarballProducts,
+                  EUPS_TAG: eupsTag,
+                  DOCKER_TAGS: extraDockerTags,
+                  // the image installs the tarballs built from the default
+                  // rebuild's source tag, so that is the manifest it holds
+                  MANIFEST_ID: manifestId,
+                  LSST_COMPILER: lsstswConfig.compiler,
+                  PYTHON_PIN: expPython,
+                ],
+              )
+            } // retry
+          } catch (e) {
+            currentBuild.result = 'UNSTABLE'
+            echo "experimental python ${expPython} stack image failed: ${e}"
+          }
+        },
+        failFast: false,
+      ])
     } // stage
 
     def triggerMe = [:]

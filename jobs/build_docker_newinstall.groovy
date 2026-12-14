@@ -10,5 +10,6 @@ p.pipeline().with {
   parameters {
     booleanParam('NO_PUSH', false, 'Do not push image to docker registry.')
     stringParam('SPLENV_REF', scipipe.template.splenv_ref, 'conda env ref')
+    choiceParam('PYTHON_PIN', [''] + scipipe.template.experimental_python, 'EXPERIMENTAL.  Create the conda env with a specific python version, eg. "3.14".  A pinned image is pushed only as <tag>-<SPLENV_REF>-py<version>, eg. 9-latest-14.1.0-py314, and never moves 9-latest or latest.  Empty (the default) uses the python rubin-env selects.')
   }
 }

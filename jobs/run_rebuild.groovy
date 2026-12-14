@@ -16,7 +16,7 @@ p.pipeline().with {
     booleanParam('GLIBC_FLAG', false, 'Pass a flag to force conda solver to target glibc 2.17. So the rebuild resolves for RHE7-era host such as USDF cvmfs')
     stringParam('TIMEOUT', '8', 'build timeout in hours')
     stringParam('SPLENV_REF', scipipe.template.splenv_ref, 'conda env ref')
-    choiceParam('PYTHON_PIN', ['','3.13','3.14'], 'Build the conda env with a specific python version. Empty uses the rubin-env default')
+    choiceParam('PYTHON_PIN', [''] + scipipe.template.experimental_python, 'Build the conda env with a specific python version. Empty uses the rubin-env default')
     booleanParam('PUBLISH', false, 'Publish EUPS distrib packages from the stack built in this job (runs in the same pod as the build).')
     stringParam('EUPS_TAG', null, 'Whitespace delimited EUPS distrib tag(s) to publish, e.g. "d.2026.06.27 d_latest". Only used when PUBLISH=true.')
     choiceParam('EUPSPKG_SOURCE', ['git', 'package'], 'type of "eupspkg" to create -- "git" should always be used except for a final (non-rc) release. Only used when PUBLISH=true.')

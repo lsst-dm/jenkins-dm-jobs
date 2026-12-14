@@ -33,11 +33,18 @@ notify.wrap {
 
 
   def splenvRef       = params.SPLENV_REF
+  String pythonPin    = params.PYTHON_PIN ?: ''
+  String pySuffix     = util.pythonPinSuffix(pythonPin)
   def registryTags = [
     dockerTag,
     "latest",
     "$dockerTag-$splenvRef",
   ]
+  if (pythonPin) {
+    // eg. 9-latest-14.1.0-py314 only: a pinned image must never move the
+    // default 9-latest/latest tags that every unpinned consumer FROMs.
+    registryTags = ["${dockerTag}-${splenvRef}${pySuffix}"]
+  }
   def matrix = [:]
   lsstswConfigs.each{ lsstswConfig ->
     def slug = util.lsstswConfigSlug(lsstswConfig)
@@ -84,7 +91,10 @@ notify.wrap {
         def buildArgs = [
           '--pull=true',
           "--build-arg LSST_SPLENV_REF=\"${splenvRef}\"",
-          util.buildkitCacheArgs(cacheRepo, arch, !noPush),
+          "--build-arg LSST_PYTHON_PIN=\"${pythonPin}\"",
+          // separate cache per python so a pinned build cannot evict the
+          // default build's layers
+          util.buildkitCacheArgs(cacheRepo, "${arch}${pySuffix}", !noPush),
           "--metadata-file ${metadataFile}",
         ]
 

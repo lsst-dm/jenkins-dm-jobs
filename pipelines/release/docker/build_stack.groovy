@@ -33,6 +33,10 @@ notify.wrap {
   // optional
   String manifestId   = params.MANIFEST_ID ?: ''
   String lsstCompiler = params.LSST_COMPILER ?: ''
+  String pythonPin    = params.PYTHON_PIN ?: ''
+  // '-py314' for a pinned build, else ''. Added to the base image and to every
+  // registry tag, so a pinned build can never move al9-d_latest/d_latest.
+  String pySuffix     = util.pythonPinSuffix(pythonPin)
 
 
   def build_stack    = scipipe.build_stack
@@ -47,7 +51,7 @@ notify.wrap {
   def buildDir       = dockerfile.dir
   def dockerRepo     = dockerRegistry.repo
   def gcpRepo        = dockerRegistry.repo
-  def dockerTag      = "al9-${eupsTag}"
+  def dockerTag      = "al9-${eupsTag}${pySuffix}"
   def timestamp      = util.epochMilliToUtc(currentBuild.startTimeInMillis)
   def shebangtronUrl = util.shebangtronUrl()
   def dockerdigest   = []
@@ -62,10 +66,10 @@ notify.wrap {
 
   if (extraDockerTags) {
     // manual constructor is needed "because java"
-    registryTags += Arrays.asList(extraDockerTags.split())
     def extraTagList = Arrays.asList(extraDockerTags.split())
     extraTagList.each { tag ->
-    registryTags += "al9-${tag}"
+      registryTags += "${tag}${pySuffix}"
+      registryTags += "al9-${tag}${pySuffix}"
     }
   }
 
@@ -89,7 +93,8 @@ notify.wrap {
       splenvRef = params.SPLENV_REF
     }
 
-    def baseImage       = "${newinstallImage}:${newinstallTagBase}-${splenvRef}"
+    // eg. ghcr.io/lsst-dm/docker-newinstall:9-latest-14.1.0[-py314]
+    def baseImage       = "${newinstallImage}:${newinstallTagBase}-${splenvRef}${pySuffix}"
 
     def repo  = null
 
@@ -148,7 +153,9 @@ notify.wrap {
           "--build-arg VERSIONDB_MANIFEST_ID=\"${manifestId}\"",
           "--build-arg LSST_COMPILER=\"${lsstCompiler}\"",
           "--build-arg LSST_SPLENV_REF=\"${splenvRef}\"",
-          util.buildkitCacheArgs(cacheRepo, arch, !noPush),
+          // separate cache per python so a pinned build cannot evict the
+          // default build's layers
+          util.buildkitCacheArgs(cacheRepo, "${arch}${pySuffix}", !noPush),
           "--metadata-file ${metadataFile}",
         ]
 
