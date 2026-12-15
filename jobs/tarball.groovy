@@ -23,6 +23,7 @@ p.pipeline().with {
     choiceParam('LABEL', ['linux-64', 'linux-aarch64', 'osx-64', 'osx-arm64'], 'Jenkins build agent label')
     stringParam('COMPILER', 'conda-system', 'compiler version string')
     choiceParam('PYTHON_VERSION', ['3'], 'Python major version')
+    choiceParam('PYTHON_PIN', [''] + scipipe.template.experimental_python, 'EXPERIMENTAL.  Build with a specific python version, eg. "3.14".  Empty (the default) uses the python rubin-env selects.  A pinned build publishes under a "-py<version>" suffixed path, eg. miniconda3-py38_4.9.2-14.1.0-py314.')
     stringParam('MINIVER', scipipe.template.tarball_defaults.miniver, 'Miniconda installer version')
     stringParam('SPLENV_REF', scipipe.template.splenv_ref, 'LSST conda package set ref')
     stringParam('RUBINENV_VER', scipipe.template.splenv_ref, 'rubin-env version')

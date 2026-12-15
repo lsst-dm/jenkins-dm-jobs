@@ -47,12 +47,13 @@ notify.wrap {
   String platform       = params.PLATFORM
   Boolean publish       = params.PUBLISH
   String pythonVersion  = params.PYTHON_VERSION
+  String pythonPin      = params.PYTHON_PIN ?: ''
   Boolean runSconsCheck = params.RUN_SCONS_CHECK
   Boolean smoke         = params.SMOKE
   Integer timeout       = Integer.parseInt(params.TIMEOUT)
   Boolean wipeout       = params.WIPEOUT
 
-  def py = new MinicondaEnv(pythonVersion,miniver, splenvRef, rubinEnvVer)
+  def py = new MinicondaEnv(pythonVersion, miniver, splenvRef, rubinEnvVer, pythonPin)
 
   def buildTarget = [
     products: products,
@@ -694,7 +695,7 @@ def String buildScript(
     # is both the exact build record (\${tag}_rsp.env) and the sole input to the
     # derived rubin-env subset (\${tag}.env), which is what keeps both published
     # files version-consistent with the tarballs.
-    curl -sSL ${util.lsstinstallUrl()} | bash -s -- -R -v ${menv.rubinEnvVer}
+    curl -sSL ${util.lsstinstallUrl()} | bash -s -- -R -v ${menv.rubinEnvVer}${menv.lsstinstallPinArgs()}
     unset CONDA_OVERRIDE_GLIBC
     . ./loadLSST.bash
 
@@ -756,7 +757,7 @@ def String smokeScript(
     export EUPS_PKGROOT="${eupsPkgroot}"
     export BASE_URL="${baseUrl}"
 
-    curl -sSL ${util.lsstinstallUrl()} | bash -s -- -v ${menv.rubinEnvVer}
+    curl -sSL ${util.lsstinstallUrl()} | bash -s -- -v ${menv.rubinEnvVer}${menv.lsstinstallPinArgs()}
     . ./loadLSST.bash
 
     # override lsstinstall configured EUPS_PKGROOT
@@ -870,6 +871,7 @@ class MinicondaEnv implements Serializable {
   String minicondaVersion
   String splenvRef
   String rubinEnvVer
+  String pythonPin
 
   /**
    * Constructor.
@@ -877,22 +879,37 @@ class MinicondaEnv implements Serializable {
    * @param p Python major version number. Eg., '3'
    * @param m Miniconda version string. Eg., '4.2.12'
    * @param l {@code lsst/lsstsw} git ref.
+   * @param v rubin-env version. Eg., '14.1.0'
+   * @param y EXPERIMENTAL python pin. Eg., '3.14'; empty for rubin-env's choice.
    * @return MinicondaEnv
    */
   // unfortunately, a constructor is required under the security sandbox
   // See: https://issues.jenkins-ci.org/browse/JENKINS-34741
-  MinicondaEnv(String p, String m, String l, String v) {
+  MinicondaEnv(String p, String m, String l, String v, String y) {
     this.pythonVersion = p
     this.minicondaVersion = m
     this.splenvRef = l
     this.rubinEnvVer = v
+    this.pythonPin = y ?: ''
   }
 
   /**
    * Generate a single string description of miniconda env.
+   *
+   * This is also the last component of the published bucket path, so a pinned
+   * env gains the same "-py<version>" suffix lsstinstall reads tarballs from,
+   * eg. miniconda3-py38_4.9.2-14.1.0-py314.
    */
   String slug() {
-    "miniconda${pythonVersion}-${minicondaVersion}-${rubinEnvVer}"
+    def suffix = pythonPin ? "-py${pythonPin.replace('.', '')}" : ''
+    "miniconda${pythonVersion}-${minicondaVersion}-${rubinEnvVer}${suffix}"
+  }
+
+  /**
+   * lsstinstall arguments selecting the pinned python; empty when unpinned.
+   */
+  String lsstinstallPinArgs() {
+    pythonPin ? " -y ${pythonPin}" : ''
   }
 }
 

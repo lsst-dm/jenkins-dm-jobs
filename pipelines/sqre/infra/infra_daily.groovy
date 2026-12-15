@@ -26,6 +26,19 @@ notify.wrap {
       'images': {
         triggerJob name: 'sqre/infra/build-docker-scipipe-base', retries: retries
         triggerJob name: 'sqre/infra/build_docker_newinstall', retries: retries
+        // EXPERIMENTAL per-python newinstall images (eg. 9-latest-14.1.0-py314)
+        // that the nightly's experimental build-stack FROMs. A failure here
+        // must not fail the default images, so it only marks the run UNSTABLE.
+        scipipe.template.experimental_python.each { pin ->
+          try {
+            triggerJob name: 'sqre/infra/build_docker_newinstall',
+              retries: retries,
+              parameters: [string(name: 'PYTHON_PIN', value: pin)]
+          } catch (e) {
+            currentBuild.result = 'UNSTABLE'
+            echo "newinstall image for python ${pin} failed: ${e}"
+          }
+        }
       },
     )
   } // run

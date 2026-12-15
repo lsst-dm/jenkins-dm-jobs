@@ -1871,6 +1871,8 @@ def Object readYamlFile(String file) {
  * @param p.tarballConfigs List
  * @param p.parameters.PRODUCTS String
  * @param p.parameters.EUPS_TAG String
+ * @param p.parameters.PYTHON_PIN String Optional. EXPERIMENTAL. Build with this
+ *        python, eg. '3.14', and publish under a '-py314' suffixed bucket path.
  * @param p.retries Integer Defaults to `1`.
  */
 def void buildTarballMatrix(Map p) {
@@ -1902,8 +1904,11 @@ def void buildTarballMatrix(Map p) {
       rubinEnvVer = p.parameters.RUBINENV_VER
     }
 
+    def pythonPin = p.parameters.PYTHON_PIN ?: ''
+
     def slug = "miniconda${item.python}"
     slug += "-${item.miniver}-${splenvRef}"
+    slug += pythonPinSuffix(pythonPin)
 
     def tarballBuild = {
       retry(p.retries) {
@@ -1923,6 +1928,7 @@ def void buildTarballMatrix(Map p) {
             string(name: 'LABEL', value: item.label),
             string(name: 'COMPILER', value: item.compiler),
             string(name: 'PYTHON_VERSION', value: item.python),
+            string(name: 'PYTHON_PIN', value: pythonPin),
             string(name: 'MINIVER', value: item.miniver),
             string(name: 'SPLENV_REF', value: splenvRef),
             string(name: 'RUBINENV_VER', value: rubinEnvVer),
@@ -2195,6 +2201,7 @@ def runDocumenteer(Map p) {
  * @param p.parameters.PREP_ONLY Boolean Defaults to `false`.
  * @param p.parameters.SAVE_CACHE_TAG String Defaults to `''` (no cache upload).
  * @param p.parameters.SPLENV_REF String Optional
+ * @param p.parameters.PYTHON_PIN String Optional
  * @return manifestId String
  */
 def String runRebuild(Map p) {
@@ -2209,6 +2216,8 @@ def String runRebuild(Map p) {
     TIMEOUT: '12', // should be String
     PREP_ONLY: false,
     NO_BINARY_FETCH: true,
+    PYTHON_PIN: '',
+    NO_VERSIONDB_PUSH: false,
     PUBLISH: false,
     SAVE_CACHE_TAG: '',
   ] + p.parameters
@@ -2222,12 +2231,16 @@ def String runRebuild(Map p) {
           string(name: 'TIMEOUT', value: useP.parameters.TIMEOUT), // hours
           booleanParam(name: 'PREP_ONLY', value: useP.parameters.PREP_ONLY),
           booleanParam(name: 'PUBLISH', value: useP.parameters.PUBLISH),
+          booleanParam(name: 'NO_VERSIONDB_PUSH', value: useP.parameters.NO_VERSIONDB_PUSH),
           string(name: 'SAVE_CACHE_TAG', value: useP.parameters.SAVE_CACHE_TAG),
   ]
 
   // Optional parameter. Set 'em if you got 'em
   if (useP.parameters.SPLENV_REF) {
     jobParameters += string(name: 'SPLENV_REF', value: useP.parameters.SPLENV_REF)
+  }
+  if (useP.parameters.PYTHON_PIN) {
+    jobParameters += string(name: 'PYTHON_PIN', value: useP.parameters.PYTHON_PIN)
   }
   // EUPS distrib publish params -- only meaningful when PUBLISH is true.
   if (useP.parameters.EUPS_TAG) {
@@ -2390,6 +2403,21 @@ def String sanitizeDockerTag(String tag) {
 @NonCPS
 def Boolean cacheIsSharable(Map buildParams) {
   !buildParams['LSST_PYTHON_PIN']
+}
+
+/**
+ * Suffix a python-pinned build adds to conda env names, tarball bucket paths
+ * and docker tags, eg. '3.14' -> '-py314'.  Empty for an unpinned build.
+ *
+ * Must match lsstinstall and ci-scripts/jenkins_wrapper.sh, which derive the
+ * same suffix independently.
+ *
+ * @param pin String python version, eg. '3.14', or empty/null
+ * @return String
+ */
+@NonCPS
+def String pythonPinSuffix(String pin) {
+  pin ? "-py${pin.replace('.', '')}" : ''
 }
 
 /**
@@ -2565,6 +2593,8 @@ def Object runIndexUpdate(){
  * @param p.parameters.NO_PUSH Boolean. Defaults to `false`.
  * @param p.parameters.TIMEOUT String. Defaults to `1'`.
  * @param p.parameters.SPLENV_REF String Optional
+ * @param p.parameters.PYTHON_PIN String Optional. EXPERIMENTAL. Build on the
+ *        per-python newinstall image and suffix every docker tag, eg. '-py314'.
  * @return json Object
  */
 def Object runBuildStack(Map p) {
@@ -2603,6 +2633,9 @@ def Object runBuildStack(Map p) {
   // Optional parameter. Set 'em if you got 'em
   if (p.parameters.SPLENV_REF) {
     jobParameters += string(name: 'SPLENV_REF', value: p.parameters.SPLENV_REF)
+  }
+  if (p.parameters.PYTHON_PIN) {
+    jobParameters += string(name: 'PYTHON_PIN', value: p.parameters.PYTHON_PIN)
   }
 
   def result = build(

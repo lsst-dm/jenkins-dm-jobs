@@ -2,5 +2,8 @@
 *.class
 .gradle
 *.swp
+objective.md
+CLAUDE.md
 /build/
 /lib/
+/docs/
