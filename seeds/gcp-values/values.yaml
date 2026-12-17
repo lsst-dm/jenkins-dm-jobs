@@ -692,28 +692,8 @@ controller:
                 - "Job/Discover"
                 - "Job/Read"
                 - "Overall/Read"
-          - group:
-              name: "lsst-sqre*leeroy-wranglers"
-              permissions:
-                - "Overall/Administer"
-          - group:
-              name: "lsst-sqre*square"
-              permissions:
-                - "Overall/Administer"
-          - user:
-              name: "admin"
-              permissions:
-                - "Overall/Administer"
-          - user:
-              name: "aragilar"
-              permissions:
-                - "Overall/Administer"
           - user:
               name: "aranabhat"
-              permissions:
-                - "Overall/Administer"
-          - user:
-              name: "roceb"
               permissions:
                 - "Overall/Administer"
           - user:
@@ -721,25 +701,11 @@ controller:
               permissions:
                 - "Overall/Administer"
           - user:
-              name: "jhoblitt"
-              permissions:
-                - "Overall/Administer"
-          - user:
-              name: "ktlim"
-              permissions:
-                - "Overall/Administer"
-          - user:
               name: "mwittgen"
               permissions:
                 - "Overall/Administer"
           - user:
-              name: "sqre-user"
-              permissions:
-                - "Agent/Connect"
-                - "Agent/Create"
-                - "Overall/Read"
-          - user:
-              name: "yee379"
+              name: "roceb"
               permissions:
                 - "Overall/Administer"
 
