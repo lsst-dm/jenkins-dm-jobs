@@ -2380,6 +2380,29 @@ def String sanitizeDockerTag(String tag) {
   tag.tr('/', '_')
 }
 
+/*
+ * Is image from the lsst or lsst-dm org on ghcr.io?
+ *
+ * @param image String image reference, eg. ghcr.io/lsst/scipipe:d_latest
+ * @return Boolean
+ */
+@NonCPS
+def Boolean imageAllowed(String image) {
+  image ==~ /ghcr\.io\/(lsst|lsst-dm)\/[^:@]+([:@].+)?/
+}
+
+/*
+ * Fail the build unless image is from the lsst or lsst-dm org on ghcr.io.
+ *
+ * @param param String parameter the image came from, for the error message
+ * @param image String image reference
+ */
+def void requireAllowedImage(String param, String image) {
+  if (!imageAllowed(image)) {
+    error "Refusing to run: ${param} must be an image under ghcr.io/lsst/ or ghcr.io/lsst-dm/"
+  }
+}
+
 /**
  * May a build use the lsstsw cache?  The cache is shared by every build on a
  * platform and is not python-aware, so a python-pinned build opts out of it.
