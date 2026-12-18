@@ -652,9 +652,25 @@ def trynotify(Closure run) {
   // }
 }
 
+// Pipelines put parameters into shell commands, so a String parameter may only
+// contain characters that are never shell syntax.
+@Field static final String SAFE_PARAM_REGEX = /[A-Za-z0-9 \t._,:\/@+=-]*/
+
+@NonCPS
+List unsafeParams(Map p) {
+  (p ?: [:]).findAll { k, v -> v instanceof String && !(v ==~ SAFE_PARAM_REGEX) }
+    .keySet().toList().sort()
+}
+
 def wrap(Closure run) {
   try {
     trynotify { started() }
+
+    def unsafe = unsafeParams(params)
+    if (unsafe) {
+      error "Refusing to run: parameter(s) ${unsafe.join(', ')} may only contain " +
+        'letters, digits, spaces, tabs and . _ , : / @ + = -'
+    }
 
     run()
   } catch (e) {
