@@ -42,6 +42,7 @@ notify.wrap {
     dockerRepo = "ghcr.io/${dockerRepo}"
   }
   relImage = relImage ?: "${dockerRepo}:al9-${eupsTag}"
+  util.requireAllowedImage('RELEASE_IMAGE', relImage)
 
   def run = {
     // The doc build and the ltd push must share one pod/workspace so that
