@@ -282,7 +282,8 @@ def void verifyDataset(Map p) {
         codeDir: codeDir,
         namespace: p.squashPush ?  "lsst.verify.ap" : "",
         restProxyUrl: p.squashPush ? sqre.sasquatch.url : "",
-        pipeline: Path.of(ds.gen3_pipeline.trim()).getFileName().toString()
+        pipeline: Path.of(ds.gen3_pipeline.trim()).getFileName().toString(),
+        architecture: p.architecture,
       )
 
       // push results to squash
@@ -302,7 +303,11 @@ def void verifyDataset(Map p) {
               datasetName: ds.name,
               sasquatchUrl: sqre.sasquatch.url,
               branchRefs: codeRef,
-              pipeline: Path.of(ds.gen3_pipeline.trim()).getFileName().toString()
+              pipeline: Path.of(ds.gen3_pipeline.trim()).getFileName().toString(),
+              architecture: p.architecture,
+              // Visit is not a Sasquatch tag; keep visits from overwriting
+              // each other.
+              spreadVisits: true,
             )
             break
           default:
@@ -401,6 +406,8 @@ def void buildAp(Map p) {
  * @param p.codeDir String path to ap_verify (code)
  * @param p.namespace String Sasquatch namespace
  * @param p.restProxyUrl String Sasquatch REST proxy URL
+ * @param p.pipeline String Pipeline file name, recorded with the metrics
+ * @param p.architecture String Build architecture, recorded with the metrics
 
    These are already present under pipeline:
   - BUILD_ID
@@ -418,7 +425,8 @@ def void runApVerify(Map p) {
     'codeDir',
     'namespace',
     'restProxyUrl',
-    'pipeline'
+    'pipeline',
+    'architecture',
   ])
 
   def run = {
@@ -450,6 +458,7 @@ def void runApVerify(Map p) {
                         -e ci_name=$JOB_NAME \
                         -e ci_refs=$JOB_REFS \
                         -e pipeline=$JOB_PIPELINE \
+                        -e arch=$JOB_ARCH \
                         ${extra_args}
     '''
   }
@@ -467,6 +476,7 @@ def void runApVerify(Map p) {
     "CODE_DIR=${p.codeDir}",
     "JOB_REFS=${p.dataset.refs}",
     "JOB_PIPELINE=${p.pipeline}",
+    "JOB_ARCH=${p.architecture}",
   ]) {
     try {
       dir(p.runDir) {

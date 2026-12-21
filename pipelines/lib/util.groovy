@@ -3072,6 +3072,9 @@ def void runGen3ToJob(Map p) {
  * @param p.sasquatchUrl String The URL to the Sasquatch REST proxy.
  * @param p.branchRefs String The branch(es) used in the run, as a space-delimited string (optional).
  * @param p.pipeline String The pipeline used in the run (optional).
+ * @param p.architecture String The build architecture, e.g., linux-64 (optional).
+ * @param p.spreadVisits Boolean Give each visit its own timestamp, so that
+ *   visits of one detector do not overwrite each other (optional, default false).
  */
 def void runVerifyToSasquatch(Map p) {
   util.requireMapKeys(p, [
@@ -3090,6 +3093,17 @@ def void runVerifyToSasquatch(Map p) {
       setup analysis_tools
       set -o xtrace
 
+      extra_args=""
+      [[ -n "$JOB_ARCH" ]] && extra_args+=" --extra arch=${JOB_ARCH}"
+      if [[ "$SPREAD_VISITS" == "true" ]]; then
+        # Stacks older than DM-57463 do not have --spread-visits.
+        if verify_to_sasquatch.py --help | grep -q -- --spread-visits; then
+          extra_args+=" --spread-visits"
+        else
+          echo "verify_to_sasquatch.py has no --spread-visits; visits will share timestamps."
+        fi
+      fi
+
       verify_to_sasquatch.py \
           "$REPO_DIR" \
           "$OUTPUT_COLLECTION" \
@@ -3100,7 +3114,8 @@ def void runVerifyToSasquatch(Map p) {
           --extra "ci_url=$BUILD_URL" \
           --extra "ci_name=$JOB_NAME" \
           --extra "ci_refs=$JOB_REFS" \
-          --extra "pipeline=$JOB_PIPELINE"
+          --extra "pipeline=$JOB_PIPELINE" \
+          ${extra_args}
     '''
   } // run
 
@@ -3122,6 +3137,8 @@ def void runVerifyToSasquatch(Map p) {
     "SASQUATCH_URL=${p.sasquatchUrl}",
     "JOB_REFS=${p.containsKey('branchRefs') ? p.branchRefs : ''}",
     "JOB_PIPELINE=${p.containsKey('pipeline') ? p.pipeline : ''}",
+    "JOB_ARCH=${p.containsKey('architecture') ? p.architecture : ''}",
+    "SPREAD_VISITS=${p.spreadVisits ? 'true' : 'false'}",
   ]) {
     // TODO: need Sasquatch authentication eventually; verify_to_sasquatch.py takes a --token arg
     // withCredentials([[
