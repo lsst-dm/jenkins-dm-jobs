@@ -31,6 +31,7 @@ notify.wrap {
 
   String ref         = params.REF
   String dockerImage = params.DOCKER_IMAGE
+  util.requireAllowedImage('DOCKER_IMAGE', dockerImage)
   String architecture = params.ARCHITECTURE
   String datasetRef  = params.DATASET_REF
   Boolean noPush     = params.NO_PUSH

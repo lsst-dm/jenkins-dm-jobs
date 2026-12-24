@@ -38,6 +38,9 @@ notify.wrap {
 
   String eupsTag        = params.EUPS_TAG
   String image          = util.emptyToNull(params.IMAGE) // '' means null
+  if (image) { // null is a macOS build, which runs no image
+    util.requireAllowedImage('IMAGE', image)
+  }
   String label          = params.LABEL
   String splenvRef      = params.SPLENV_REF
   String rubinEnvVer    = params.RUBINENV_VER
