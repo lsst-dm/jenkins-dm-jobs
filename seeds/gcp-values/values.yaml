@@ -376,7 +376,6 @@ controller:
     - build-user-vars-plugin:214.va_eed2ed849ca_
     - caffeine-api:3.3.1-214.v18eb_56b_34920
     - checks-api:441.v54e82638ca_71
-    - cloudbees-bitbucket-branch-source:937.3.11
     - cloudbees-disk-usage-simple:275.v56e74c9dd0d3
     - cloudbees-folder:6.1107.v31f8955765c8
     - command-launcher:144.vb_6cb_566c6c04
@@ -405,7 +404,6 @@ controller:
     - github:1.47.0
     - github-api:1.330-492.v3941a_032db_2a_
     - github-branch-source:1988.v87ea_66346560
-    - github-checks:716.v4e342cf2a_03c
     - github-oauth:685.v53b_070455063
     - git-server:137.ve0060b_432302
     #deprecated    - greenballs:1.15.1
