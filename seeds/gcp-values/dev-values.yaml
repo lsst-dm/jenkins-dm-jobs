@@ -542,6 +542,10 @@ controller:
     - "method jenkins.model.HistoricalBuild getDurationString"
     - "method java.lang.StackTraceElement getMethodName"
     - "method java.lang.Throwable getStackTrace"
+    # Used by jobs/*.groovy, which seed-job runs in the sandbox
+    - "method hudson.model.AbstractProject getScm"
+    - "method org.yaml.snakeyaml.Yaml load java.lang.String"
+    - "new org.yaml.snakeyaml.Yaml"
     - "method java.net.HttpURLConnection getResponseCode"
     - "method java.net.HttpURLConnection setRequestMethod java.lang.String"
     - "method java.net.URL openConnection"
@@ -652,9 +656,13 @@ controller:
     authorizationStrategy: |-
       globalMatrix:
         entries:
+          # Agent/Build: seed-job runs as the user who clicked Build. Without it a
+          # non-admin's build waits in the queue forever and blocks later ones;
+          # with it the build starts and is refused at the DSL step.
           - group:
               name: "lsst*data-management"
               permissions:
+                - "Agent/Build"
                 - "Job/Build"
                 - "Job/Cancel"
                 - "Job/Discover"
@@ -663,6 +671,7 @@ controller:
           - group:
               name: "lsst*ops"
               permissions:
+                - "Agent/Build"
                 - "Job/Build"
                 - "Job/Cancel"
                 - "Job/Discover"
@@ -671,6 +680,7 @@ controller:
           - group:
               name: "lsst*simulations"
               permissions:
+                - "Agent/Build"
                 - "Job/Build"
                 - "Job/Cancel"
                 - "Job/Discover"
@@ -679,6 +689,7 @@ controller:
           - group:
               name: "lsst-dm*data-management"
               permissions:
+                - "Agent/Build"
                 - "Job/Build"
                 - "Job/Cancel"
                 - "Job/Discover"
@@ -687,6 +698,7 @@ controller:
           - group:
               name: "lsst-sqre*friends"
               permissions:
+                - "Agent/Build"
                 - "Job/Build"
                 - "Job/Cancel"
                 - "Job/Discover"
@@ -952,8 +964,9 @@ controller:
 
       add-seed-job: |
         # Runs at every controller boot, so pin it to a reviewed commit, never a branch.
+        # Replace REVIEWED_COMMIT_SHA before deploying; Jenkins cannot load it as is.
         jobs:
-          - url: https://raw.githubusercontent.com/lsst-dm/jenkins-dm-jobs/457ed78dd690b9f522bfd7edc4ca2f4dadd0283a/seeds/sqre/seed-jobs.groovy
+          - url: https://raw.githubusercontent.com/lsst-dm/jenkins-dm-jobs/REVIEWED_COMMIT_SHA/seeds/sqre/seed-jobs.groovy
         security:
           globaljobdslsecurityconfiguration:
             useScriptSecurity: true
@@ -963,6 +976,11 @@ controller:
               - project:
                   enabledStrategies:
                     - "org.jenkinsci.plugins.authorizeproject.strategy.TriggeringUsersAuthorizationStrategy"
+                  # Must be set: if omitted it is null and the plugin throws on lookups
+                  disabledStrategies:
+                    - "org.jenkinsci.plugins.authorizeproject.strategy.AnonymousAuthorizationStrategy"
+                    - "org.jenkinsci.plugins.authorizeproject.strategy.SpecificUsersAuthorizationStrategy"
+                    - "org.jenkinsci.plugins.authorizeproject.strategy.SystemAuthorizationStrategy"
 
       cloud_config: |
         jenkins:
