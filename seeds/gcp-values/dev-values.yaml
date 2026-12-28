@@ -370,6 +370,7 @@ controller:
     - asm-api:9.11.1-226.vff833a_e4c58e
     #depreciated    - async-http-client:1.9.40.0
     - authentication-tokens:1.144.v5ff4a_5ec5c33
+    - authorize-project:534.v2f208c45e11c
     - bootstrap5-api:5.3.8-1048.va_c299057e35c
     - bouncycastle-api:2.30.1.86.2-310.v4655f6742752
     - branch-api:2.1303.v9f3b_95dc329d
@@ -950,11 +951,19 @@ controller:
                   secret: "${secret/sonarqube/jenkins-token/value}"
 
       add-seed-job: |
+        # Runs at every controller boot, so pin it to a reviewed commit, never a branch.
+        # Replace REVIEWED_COMMIT_SHA before deploying; Jenkins cannot load it as is.
         jobs:
-          - url: https://raw.githubusercontent.com/lsst-dm/jenkins-dm-jobs/main/seeds/sqre/seed-jobs.groovy
+          - url: https://raw.githubusercontent.com/lsst-dm/jenkins-dm-jobs/REVIEWED_COMMIT_SHA/seeds/sqre/seed-jobs.groovy
         security:
           globaljobdslsecurityconfiguration:
-            useScriptSecurity: false
+            useScriptSecurity: true
+          # Lets seed-job run as the user who starts it (see seeds/sqre/seed-jobs.groovy)
+          queueItemAuthenticator:
+            authenticators:
+              - project:
+                  enabledStrategies:
+                    - "org.jenkinsci.plugins.authorizeproject.strategy.TriggeringUsersAuthorizationStrategy"
 
       cloud_config: |
         jenkins:
@@ -1864,6 +1873,10 @@ controller:
     annotations: {}
     spec:
       timeoutSec: 86400
+      # Blocks the SCM webhook endpoints (DM-57541). The policy is defined in
+      # jenkins-dm-workers terraform/prod/cloud_armor.tf and must exist first.
+      securityPolicy:
+        name: "jenkins-block-webhooks"
 
   # Openshift route
   route:
