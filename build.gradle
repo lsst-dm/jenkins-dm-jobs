@@ -16,20 +16,13 @@ java {
     }
 }
 
-configurations {
-    libs
-}
-
 dependencies {
-    libs 'org.yaml:snakeyaml:1.17'
-
     // groovy-all became a POM-only BOM in 3.x; use the main artifact jar instead
     testImplementation 'org.codehaus.groovy:groovy:3.0.21'
     // the core groovy jar has no json support, and the pipeline scripts use
     // JsonSlurperClassic, JsonSlurper, JsonOutput and JsonBuilder
     testImplementation 'org.codehaus.groovy:groovy-json:3.0.21'
-    // the config specs read etc/**/*.yaml with the same parser the seed job
-    // stages into lib/ (see the `libs` configuration above)
+    // the config specs parse etc/**/*.yaml
     testImplementation 'org.yaml:snakeyaml:1.17'
     testImplementation 'org.spockframework:spock-core:2.3-groovy-3.0'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
@@ -37,15 +30,6 @@ dependencies {
     // still injects one when it is absent, but that is deprecated and removed in
     // Gradle 9, so declare it rather than inherit a wrapper upgrade's breakage.
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
-}
-
-//task clean(type: Delete) {
-//    delete 'lib'
-//}
-
-task libs(type: Copy) {
-    into 'lib'
-    from configurations.libs
 }
 
 //task wrapper(type: Wrapper) {

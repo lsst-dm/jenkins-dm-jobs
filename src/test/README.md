@@ -45,9 +45,6 @@ JUnit XML to `build/test-results/test/`.
   that blocks `api.foojay.io`, install a JDK 8 yourself and Gradle will find it
   rather than trying to download one.
 
-You do not need to run `./gradlew libs` first; that task only stages
-`snakeyaml` into `lib/` for the seed job and is unrelated to the tests.
-
 ## How the harness works
 
 Jenkins pipeline scripts are not classes. They are Groovy scripts that call
