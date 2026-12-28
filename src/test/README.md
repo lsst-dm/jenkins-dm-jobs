@@ -137,4 +137,5 @@ satisfy the pinned toolchain; on failure it uploads the HTML report as a
 
 These specs cover only what can be reached without Jenkins. They are not a
 substitute for running the affected job once on
-<https://rubin-ci-dev.slac.stanford.edu/> before merging a pipeline change.
+<https://ci-dev.lsst.cloud/> or <https://ci.lsst.cloud/> before merging a
+pipeline change.
