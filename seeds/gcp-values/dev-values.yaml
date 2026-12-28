@@ -952,9 +952,8 @@ controller:
 
       add-seed-job: |
         # Runs at every controller boot, so pin it to a reviewed commit, never a branch.
-        # Replace REVIEWED_COMMIT_SHA before deploying; Jenkins cannot load it as is.
         jobs:
-          - url: https://raw.githubusercontent.com/lsst-dm/jenkins-dm-jobs/REVIEWED_COMMIT_SHA/seeds/sqre/seed-jobs.groovy
+          - url: https://raw.githubusercontent.com/lsst-dm/jenkins-dm-jobs/457ed78dd690b9f522bfd7edc4ca2f4dadd0283a/seeds/sqre/seed-jobs.groovy
         security:
           globaljobdslsecurityconfiguration:
             useScriptSecurity: true
