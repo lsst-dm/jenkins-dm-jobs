@@ -19,14 +19,17 @@ class Plumber {
   Job pipeline() {
     Common.makeFolders(dsl)
 
+    // Read these outside the closure: inside it `dsl` resolves against the job
+    // being built, which the Job DSL sandbox rejects.
+    def repo = dsl.SEED_JOB.scm.userRemoteConfigs.get(0).getUrl()
+    def ref  = dsl.SEED_JOB.scm.getBranches().get(0).getName()
+    def path = script()
+
     dsl.pipelineJob(name) {
       keepDependencies()
       // properties {
       //   disableConcurrentBuilds()
       // }
-
-      def repo = dsl.SEED_JOB.scm.userRemoteConfigs.get(0).getUrl()
-      def ref  = dsl.SEED_JOB.scm.getBranches().get(0).getName()
 
       logRotator {
         artifactDaysToKeep(180)
@@ -43,13 +46,13 @@ class Plumber {
               branch(ref)
               extensions {
                 pathRestriction {
-                  includedRegions(script())
+                  includedRegions(path)
                   excludedRegions(null)
                 }
               }
             }
           }
-          scriptPath(script())
+          scriptPath(path)
         }
       } // definition
     } // pipelineJob

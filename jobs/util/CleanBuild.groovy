@@ -17,6 +17,21 @@ class CleanBuild {
       name = products
     }
 
+    // Copy fields to locals: inside the closure a field name resolves against the
+    // job being built first, which the Job DSL sandbox rejects.
+    def repo = seedJob.scm.userRemoteConfigs.get(0).getUrl()
+    def ref  = seedJob.scm.getBranches().get(0).getName()
+    def cronSpec = cron
+    def env = [
+      PRODUCTS: products,
+      REFS: refs,
+      BUILD_DOCS: buildDocs,
+      WIPE_CACHE: true,
+      BUILD_CONFIG: buildConfig,
+      NO_BINARY_FETCH: true,
+      SAVE_CACHE: false,
+    ]
+
     def j = dslFactory.pipelineJob(name) {
       properties {
         rebuild {
@@ -31,24 +46,13 @@ class CleanBuild {
 
       keepDependencies()
 
-      if (cron) {
+      if (cronSpec) {
         triggers {
-          cron(cron)
+          cron(cronSpec)
         }
       }
 
-      environmentVariables(
-        PRODUCTS: products,
-        REFS: refs,
-        BUILD_DOCS: buildDocs,
-        WIPE_CACHE: true,
-        BUILD_CONFIG: buildConfig,
-        NO_BINARY_FETCH: true,
-        SAVE_CACHE: false,
-      )
-
-      def repo = seedJob.scm.userRemoteConfigs.get(0).getUrl()
-      def ref  = seedJob.scm.getBranches().get(0).getName()
+      environmentVariables(env)
 
       definition {
         cpsScm {
