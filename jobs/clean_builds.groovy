@@ -6,6 +6,9 @@ def scipipe = new Yaml().load(readFileFromWorkspace('etc/scipipe/build_matrix.ya
 
 import util.CleanBuild
 
+// In the sandbox, `this` inside the closure below is not this script
+def dslFactory = this
+
 [
   [
     name: 'scipipe/lsst_distrib',
@@ -29,5 +32,5 @@ import util.CleanBuild
 ].each { j ->
   def clean = new CleanBuild(j)
 
-  clean.build(this)
+  clean.build(dslFactory)
 }

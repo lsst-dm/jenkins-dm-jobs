@@ -369,6 +369,7 @@ controller:
     - asm-api:9.11.1-226.vff833a_e4c58e
     #depreciated    - async-http-client:1.9.40.0
     - authentication-tokens:1.144.v5ff4a_5ec5c33
+    - authorize-project:534.v2f208c45e11c
     - bootstrap5-api:5.3.8-1048.va_c299057e35c
     - bouncycastle-api:2.30.1.86.2-310.v4655f6742752
     - branch-api:2.1303.v9f3b_95dc329d
@@ -540,6 +541,10 @@ controller:
     - "method jenkins.model.HistoricalBuild getDurationString"
     - "method java.lang.StackTraceElement getMethodName"
     - "method java.lang.Throwable getStackTrace"
+    # Used by jobs/*.groovy, which seed-job runs in the sandbox
+    - "method hudson.model.AbstractProject getScm"
+    - "method org.yaml.snakeyaml.Yaml load java.lang.String"
+    - "new org.yaml.snakeyaml.Yaml"
     - "method java.net.HttpURLConnection getResponseCode"
     - "method java.net.HttpURLConnection setRequestMethod java.lang.String"
     - "method java.net.URL openConnection"
@@ -650,9 +655,13 @@ controller:
     authorizationStrategy: |-
       globalMatrix:
         entries:
+          # Agent/Build: seed-job runs as the user who clicked Build. Without it a
+          # non-admin's build waits in the queue forever and blocks later ones;
+          # with it the build starts and is refused at the DSL step.
           - group:
               name: "lsst*data-management"
               permissions:
+                - "Agent/Build"
                 - "Job/Build"
                 - "Job/Cancel"
                 - "Job/Discover"
@@ -661,6 +670,7 @@ controller:
           - group:
               name: "lsst*ops"
               permissions:
+                - "Agent/Build"
                 - "Job/Build"
                 - "Job/Cancel"
                 - "Job/Discover"
@@ -669,6 +679,7 @@ controller:
           - group:
               name: "lsst*simulations"
               permissions:
+                - "Agent/Build"
                 - "Job/Build"
                 - "Job/Cancel"
                 - "Job/Discover"
@@ -677,6 +688,7 @@ controller:
           - group:
               name: "lsst-dm*data-management"
               permissions:
+                - "Agent/Build"
                 - "Job/Build"
                 - "Job/Cancel"
                 - "Job/Discover"
@@ -685,6 +697,7 @@ controller:
           - group:
               name: "lsst-sqre*friends"
               permissions:
+                - "Agent/Build"
                 - "Job/Build"
                 - "Job/Cancel"
                 - "Job/Discover"
@@ -960,11 +973,23 @@ controller:
                   secret: "${secret/sonarqube/jenkins-token/value}"
 
       add-seed-job: |
+        # Runs at every controller boot, so pin it to a reviewed commit, never a branch.
         jobs:
-          - url: https://raw.githubusercontent.com/lsst-dm/jenkins-dm-jobs/main/seeds/sqre/seed-jobs.groovy
+          - url: https://raw.githubusercontent.com/lsst-dm/jenkins-dm-jobs/b4941c96df28f5a6ab5c3b102d599a5322fea2a4/seeds/sqre/seed-jobs.groovy
         security:
           globaljobdslsecurityconfiguration:
-            useScriptSecurity: false
+            useScriptSecurity: true
+          # Lets seed-job run as the user who starts it (see seeds/sqre/seed-jobs.groovy)
+          queueItemAuthenticator:
+            authenticators:
+              - project:
+                  enabledStrategies:
+                    - "org.jenkinsci.plugins.authorizeproject.strategy.TriggeringUsersAuthorizationStrategy"
+                  # Must be set: if omitted it is null and the plugin throws on lookups
+                  disabledStrategies:
+                    - "org.jenkinsci.plugins.authorizeproject.strategy.AnonymousAuthorizationStrategy"
+                    - "org.jenkinsci.plugins.authorizeproject.strategy.SpecificUsersAuthorizationStrategy"
+                    - "org.jenkinsci.plugins.authorizeproject.strategy.SystemAuthorizationStrategy"
 
       cloud_config: |
         jenkins:
@@ -1907,6 +1932,10 @@ controller:
     annotations: {}
     spec:
       timeoutSec: 86400
+      # Blocks the SCM webhook endpoints (DM-57541). The policy is defined in
+      # jenkins-dm-workers terraform/prod/cloud_armor.tf and must exist first.
+      securityPolicy:
+        name: "jenkins-block-webhooks"
 
   # Openshift route
   route:
