@@ -28,7 +28,7 @@ notify.wrap {
             variable: 'GOOGLE_APPLICATION_CREDENTIALS'
           )])  {
           withEnv([
-            "TAG_MONGER_BUCKET=eups-prod",
+            "TAG_MONGER_BUCKET=jenkins-prod-build-eups-prod",
             "TAG_MONGER_MAX=0",
             "TAG_MONGER_VERBOSE=true",
           ]) {

@@ -141,15 +141,15 @@ class UtilHelpersSpec extends Specification {
     util.metaClass.sqreConfig = { ->
       [
         gcloudcli: [docker_registry: [repo: 'ghcr.io/lsst-dm/docker-gcloudcli', tag: 'latest']],
-        eups: [service_account: 'eups-dev@prompt-proto.iam.gserviceaccount.com'],
-        buildcache: [repo_base: 'us-central1-docker.pkg.dev/prompt-proto/buildcache'],
+        eups: [service_account: 'eups-dev@jenkins-prod-build.iam.gserviceaccount.com'],
+        buildcache: [repo_base: 'us-central1-docker.pkg.dev/jenkins-prod-build/buildcache'],
       ]
     }
 
     expect:
     util.defaultGcloudCliImage() == 'ghcr.io/lsst-dm/docker-gcloudcli:latest'
-    util.eupsServiceAccount() == 'eups-dev@prompt-proto.iam.gserviceaccount.com'
-    util.buildcacheRepo('newinstall') == 'us-central1-docker.pkg.dev/prompt-proto/buildcache/newinstall'
+    util.eupsServiceAccount() == 'eups-dev@jenkins-prod-build.iam.gserviceaccount.com'
+    util.buildcacheRepo('newinstall') == 'us-central1-docker.pkg.dev/jenkins-prod-build/buildcache/newinstall'
 
     cleanup:
     util.metaClass = null
