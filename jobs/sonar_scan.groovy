@@ -9,6 +9,6 @@ p.pipeline().with {
 
   parameters {
     stringParam('EUPS_TAG', null, 'EUPS tag this scan represents, e.g. w_2026_21 or d_2026_05_29. Used as sonar.projectVersion.')
-    stringParam('CACHE_TAG', 'd_latest', 'Tag suffix of the lsstsw cache tarball in gs://eups-lsstsw-cache.')
+    stringParam('CACHE_TAG', 'd_latest', 'Tag suffix of the lsstsw cache tarball in gs://jenkins-prod-build-eups-lsstsw-cache.')
   }
 }

@@ -45,7 +45,7 @@ notify.wrap {
             variable: 'GOOGLE_APPLICATION_CREDENTIALS'
           )]) {
             withEnv([
-              "SERVICEACCOUNT=eups-dev@prompt-proto.iam.gserviceaccount.com",
+              "SERVICEACCOUNT=eups-dev@jenkins-prod-build.iam.gserviceaccount.com",
               "SPLENV_REF=${splenv_ref}",
               "MINI_VER=${mini_ver}",
             ]) {

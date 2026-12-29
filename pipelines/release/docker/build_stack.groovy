@@ -156,7 +156,7 @@ notify.wrap {
           buildArgs << '--push'
           registryTags.each { name ->
             buildArgs << "--tag ${dockerRepo}:${name}_${arch}"
-            buildArgs << "--tag us-central1-docker.pkg.dev/prompt-proto/${gcpRepo}:${name}_${arch}"
+            buildArgs << "--tag us-central1-docker.pkg.dev/jenkins-prod-build/${gcpRepo}:${name}_${arch}"
           }
         }
 
@@ -225,7 +225,7 @@ notify.wrap {
       def digest = dockerdigest.join(' ')
       registryTags.each { name ->
         sh "docker buildx imagetools create -t ${dockerRepo}:${name} ${digest}"
-        sh "docker buildx imagetools create -t us-central1-docker.pkg.dev/prompt-proto/${gcpRepo}:${name} ${digest}"
+        sh "docker buildx imagetools create -t us-central1-docker.pkg.dev/jenkins-prod-build/${gcpRepo}:${name} ${digest}"
       }
     }
   } // merge

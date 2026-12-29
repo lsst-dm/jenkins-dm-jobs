@@ -157,7 +157,7 @@ notify.wrap {
                   util.posixSh '''
                     # provides DOC_PUSH_PATH
                     . ./ci-scripts/settings.cfg.sh
-                    gcloud auth activate-service-account eups-dev@prompt-proto.iam.gserviceaccount.com --key-file=$GOOGLE_APPLICATION_CREDENTIALS;
+                    gcloud auth activate-service-account eups-dev@jenkins-prod-build.iam.gserviceaccount.com --key-file=$GOOGLE_APPLICATION_CREDENTIALS;
 
                     gcloud storage cp \
                       --recursive \
@@ -238,13 +238,13 @@ notify.wrap {
                 "EUPS_PKGROOT=${cwd}/distrib",
                 "HOME=${cwd}/home",
                 "EUPS_GS_OBJECT_PREFIX=stack/src/",
-                "EUPS_GS_BUCKET=eups-prod",
+                "EUPS_GS_BUCKET=jenkins-prod-build-eups-prod",
               ]) {
                 retry(3) {
                   container('gcloud-cli') {
                     // alpine does not include bash by default
                     util.posixSh '''
-                      gcloud auth activate-service-account eups-dev@prompt-proto.iam.gserviceaccount.com --key-file=$GOOGLE_APPLICATION_CREDENTIALS;
+                      gcloud auth activate-service-account eups-dev@jenkins-prod-build.iam.gserviceaccount.com --key-file=$GOOGLE_APPLICATION_CREDENTIALS;
                       gcloud storage cp \
                         --recursive \
                         "${EUPS_PKGROOT}/*" \

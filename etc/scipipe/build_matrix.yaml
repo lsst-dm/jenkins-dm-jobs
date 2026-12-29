@@ -156,4 +156,4 @@ newinstall:
 eups:
   base_url: https://eups.lsst.cloud/stack
   s3_bucket: eups.lsst.codes
-  gs_bucket: eups-prod
+  gs_bucket: jenkins-prod-build-eups-prod

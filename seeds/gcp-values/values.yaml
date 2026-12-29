@@ -350,7 +350,7 @@ controller:
     - kubernetes:4560.vc25b_83890c34
     - workflow-aggregator:608.v67378e9d3db_1
     - job-dsl:3752.vb_199526b_20c3
-    - configuration-as-code:2147.v8a_8d38668c72
+    - configuration-as-code:2166.v72b_0b_61a_8482
     - matrix-auth:3.3
     - hashicorp-vault-plugin:384.vda_86ec66c537
 
@@ -370,8 +370,8 @@ controller:
     #depreciated    - async-http-client:1.9.40.0
     - authentication-tokens:1.144.v5ff4a_5ec5c33
     - authorize-project:534.v2f208c45e11c
-    - bootstrap5-api:5.3.8-1048.va_c299057e35c
-    - bouncycastle-api:2.30.1.86.2-310.v4655f6742752
+    - bootstrap5-api:5.3.9-1156.va_4c7fef67c56
+    - bouncycastle-api:2.30.1.87-312.v7904f076cdfd
     - branch-api:2.1303.v9f3b_95dc329d
     - build-timeout:1.41
     - build-user-vars-plugin:214.va_eed2ed849ca_
@@ -384,15 +384,15 @@ controller:
     - commons-lang3-api:3.21.0-122.v6a_ea_4fd34049
     - commons-text-api:1.15.0-218.va_61573470393
     - copyartifact:805.v9d1393350780
-    - credentials:1514.vb_01eb_014e7d4
+    - credentials:1521.v1e4763284417
     - credentials-binding:728.v902a_273b_8947
     - dark-theme:652.vea_da_dfea_e769
-    - data-tables-api:2.3.8-1647.vb_492e141cc87
+    - data-tables-api:2.3.8-1673.vf661a_d2c895c
     - display-url-api:2.217.va_6b_de84cc74b_
     - docker-commons:477.v289085a_b_6896
     - docker-workflow:653.v2f2c08eff0ec
     - durable-task:686.v80ff80875b_82
-    - echarts-api:6.1.0-1321.v86c4c5114494
+    - echarts-api:6.1.0-1400.va_e72464c2d40
     - eddsa-api:0.3.0.1-29.v67e9a_1c969b_b_
     - envinject:2.941.v351a_20c0a_3ca_
     - envinject-api:1.241.vdd714803b_403
@@ -400,11 +400,11 @@ controller:
     - favorite:2.275.v84e8229f6164
     - font-awesome-api:7.3.1-1013.v0835a_879ec6d
     - gcp-secrets-manager-credentials-provider:0.3.1
-    - git:5.11.0
-    - git-client:6.7.1
+    - git:5.11.1
+    - git-client:6.7.3
     - github:1.47.0
     - github-api:1.330-492.v3941a_032db_2a_
-    - github-branch-source:1988.v87ea_66346560
+    - github-branch-source:1989.v8b_98b_d4859b_7
     - github-oauth:685.v53b_070455063
     - git-server:137.ve0060b_432302
     #deprecated    - greenballs:1.15.1
@@ -436,7 +436,7 @@ controller:
     #deprecated    - jquery-detached:1.2.1
     - jquery3-api:3.7.1-687.v68d468e40b_30
     - jsch:0.2.16-95.v3eecb_55fa_b_78
-    - json-api:20260814-226.v20f9685d642c
+    - json-api:20261213-235.v45ea_a_9ef118b_
     - json-path-api:3.0.0-236.v4298487c9d01
     - junit:1442.vb_b_a_467df2767
     - kubernetes-client-api:7.3.1-256.v788a_0b_787114
@@ -459,7 +459,7 @@ controller:
     - pipeline-graph-analysis:254.v0f63a_a_447dca_
     - pipeline-graph-view:1053.v9df19e6ceed2
     - pipeline-groovy-lib:822.vc95f70dea_db_7
-    - pipeline-input-step:568.v0c9db_2652741
+    - pipeline-input-step:569.v0f8e151653c2
     - pipeline-milestone-step:152.v6e22b_8cfc66c
     - pipeline-model-api:2.2293.v6e7193cec599
     #deprecated    - pipeline-model-declarative-agent:1.1.1
@@ -471,10 +471,10 @@ controller:
     - pipeline-stage-view:2.41
     - pipeline-utility-steps:3.810.va_7672d206740
     - plain-credentials:199.v9f8e1f741799
-    - plugin-util-api:7.1403.vd380b_c42e90c
+    - plugin-util-api:7.1456.v5eea_17588b_b_4
     - popper2-api:2.11.6-5 #deprecated but needed for bootstrap5-api
     - postbuildscript:3.4.1.821.v08352159216f
-    - prism-api:1.30.0-741.v034eb_0b_0a_a_fa_
+    - prism-api:1.30.0-881.v4b_4e37b_95122
     - prometheus:873.v054598e6e84d
     - pubsub-light:1.19
     - purge-build-queue-plugin:125.v09ee2147746f
@@ -482,7 +482,7 @@ controller:
     - run-condition:276.v97298f3a_cd51
     - saferestart:125.vdb_73765c38a_e
     - scm-api:728.vc30dcf7a_0df5
-    - script-security:1436.v1082791135e4
+    - script-security:1436.1438.v3dc5ef7d16f2
     - simple-theme-plugin:230.v8b_fd91b_b_800c
     - sonar:2.19.1
     - sse-gateway:1.29
@@ -497,11 +497,11 @@ controller:
     - token-macro:477.vd4f0dc3cb_cf1
     - trilead-api:2.284.v1974ea_324382
     - variant:70.va_d9f17f859e0
-    - warnings-ng:13.10365.v85cd7a_c8110b_
+    - warnings-ng:13.10604.vb_4e9a_90a_defe
     #depreciated     - windows-slaves:1.8.1  need to find alternative?
     - workflow-api:1429.v7a_1b_efb_a_f7c5
     - workflow-basic-steps:1129.v60e3c7e6654d
-    - workflow-cps:4403.v471713a_cea_19
+    - workflow-cps:4410.vb_cd9345ec5d5
     #depreciated    - workflow-cps-global-lib:609.vd95673f149b_b
     - workflow-durable-task-step:1479.v56e587f413a_7
     - workflow-job:1624.ve973eb_34e031
@@ -764,7 +764,7 @@ controller:
             # filter:
             #   label: "env"
             #   value: "jenkins"
-            project: "prompt-proto"
+            project: "jenkins-prod-build"
       welcome-message: |
         jenkins:
           systemMessage: This is the Production GCP instance of Jenkins.
@@ -2174,7 +2174,7 @@ persistence:
   ## A manually managed Persistent Volume and Claim
   ## Requires persistence.enabled: true
   ## If defined, PVC must be created manually before volume will be bound
-  existingClaim:
+  existingClaim: jenkins-home
   ## jenkins data Persistent Volume Storage Class
   ## If defined, storageClassName: <storageClass>
   ## If set to "-", storageClassName: "", which disables dynamic provisioning
@@ -2218,8 +2218,8 @@ serviceAccount:
   # The name of the service account is autogenerated by default
   name: jenkins
   annotations:
-    iam.gke.io/gcp-service-account: eups-dev@prompt-proto.iam.gserviceaccount.com
-    #iam.gke.io/gcp-service-account: jenkins-secrets@prompt-proto.iam.gserviceaccount.com
+    iam.gke.io/gcp-service-account: eups-dev@jenkins-prod-build.iam.gserviceaccount.com
+    #iam.gke.io/gcp-service-account: jenkins-secrets@jenkins-prod-build.iam.gserviceaccount.com
   imagePullSecretName:
 
 serviceAccountAgent:

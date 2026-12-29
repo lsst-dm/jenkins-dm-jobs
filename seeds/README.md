@@ -235,7 +235,7 @@ This version should match the Jenkins control, which can be found under
  `jenkins-prod` project.
 * In the hamburger menu on the upper RHS, select `Kubernetes Engine`
   and `Workloads`; there you will see a list of the deployed
-  [StatefulSet swarm agents.](https://console.cloud.google.com/kubernetes/workload/overview?authuser=1&project=prompt-proto&pageState=(%22savedViews%22:(%22i%22:%22bf849e9642c3422e9896e8f5c5a3089d%22,%22c%22:%5B%5D,%22n%22:%5B%5D)))
+  [StatefulSet swarm agents.](https://console.cloud.google.com/kubernetes/workload/overview?authuser=1&project=jenkins-prod-build&pageState=(%22savedViews%22:(%22i%22:%22bf849e9642c3422e9896e8f5c5a3089d%22,%22c%22:%5B%5D,%22n%22:%5B%5D)))
 * Select a StatefulSet agent.
 * Select a pod and delete it (be mindful that you are deleting the
   pod and NOT the StatefulSet). Continue to delete all pods.

@@ -105,7 +105,7 @@ def void setupBuildkitBuilder() {
  * Return --cache-from and --cache-to flags for BuildKit registry cache.
  *
  * @param cacheRepo Full repo path without tag, e.g.
- *   us-central1-docker.pkg.dev/prompt-proto/buildcache/newinstall
+ *   us-central1-docker.pkg.dev/jenkins-prod-build/buildcache/newinstall
  * @param arch Architecture suffix, e.g. amd64 or arm64
  */
 def String buildkitCacheArgs(String cacheRepo, String arch, Boolean pushCache = true) {
@@ -648,7 +648,7 @@ def loadCache(
           """
           def exists = sh(
             returnStatus: true,
-            script: 'gcloud storage ls "gs://eups-lsstsw-cache/${DATE_TAG}_$(uname -m)_lsstsw.tar.zst"',
+            script: 'gcloud storage ls "gs://jenkins-prod-build-eups-lsstsw-cache/${DATE_TAG}_$(uname -m)_lsstsw.tar.zst"',
           ) == 0
           if (!exists) {
             echo "no lsstsw cache for tag ${tag}; continuing without it"
