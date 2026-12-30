@@ -108,7 +108,7 @@ controller:
           name: vault-approle-dev
           key: APPROLE_SECRET
     - name: CASC_VAULT_URL
-      value: https://vault-ci.lsst.cloud
+      value: http://openbao.vault-openbao.svc.cluster.local:8200
     - name: CASC_VAULT_PATHS
       value: secret/rubin/rubin-jenkins-control-dev/common,secret/rubin/rubin-jenkins-control-dev/slack-lsstc-token,secret/rubin/rubin-jenkins-control-dev/ghslacker,secret/rubin/rubin-jenkins-control-dev/github-api-token-checks,secret/rubin/rubin-jenkins-control-dev/github-api-token-lsst,secret/rubin/rubin-jenkins-control-dev/github-api-token-sqreadmin,secret/rubin/rubin-jenkins-control-dev/github-api-token-lsst-sqre-sciplat-lab,secret/rubin/rubin-jenkins-control-dev/github-jenkins-versiondb,secret/rubin/rubin-jenkins-control-dev/github-jenkins,secret/rubin/rubin-jenkins-control-dev/sqre-osx,secret/rubin/rubin-jenkins-control-dev/github_backup,secret/rubin/rubin-jenkins-control-dev/squash-api-user,secret/rubin/rubin-jenkins-control-dev/dockerhub-sqreadmin,secret/rubin/rubin-jenkins-control-dev/ltd-keeper,secret/rubin/rubin-jenkins-control-dev/google_archive_registry_sa,secret/rubin/rubin-jenkins-control-dev/github-oauth,secret/rubin/rubin-jenkins-control/sqre-osx,secret/rubin/rubin-jenkins-control-dev/sqre-osx-dev,secret/rubin/rubin-jenkins-control-dev/sqre-mini,secret/rubin/rubin-jenkins-control-dev/rubinobs-dm,secret/rubin/rubin-jenkins-control-dev/gs-eups-push,secret/rubin/rubin-jenkins-control-dev/weka-s3/testdata-ci-lsst,secret/rubin/rubin-jenkins-control-dev/ltd-mason-aws,secret/sonarqube/jenkins-token
     #- name: JAVA_OPTS
@@ -146,7 +146,7 @@ controller:
           name: vault-approle-dev
           key: APPROLE_SECRET
     - name: CASC_VAULT_URL
-      value: https://ci-vault.lsst.cloud
+      value: http://openbao.vault-openbao.svc.cluster.local:8200
     - name: CASC_VAULT_PATHS
       value: secret/rubin/rubin-jenkins-control-dev/common,secret/rubin/rubin-jenkins-control-dev/slack-lsstc-token,secret/rubin/rubin-jenkins-control-dev/ghslacker,secret/rubin/rubin-jenkins-control-dev/github-api-token-checks,secret/rubin/rubin-jenkins-control-dev/github-api-token-sqreadmin,secret/rubin/rubin-jenkins-control-dev/github-api-token-lsst,secret/rubin/rubin-jenkins-control-dev/github-api-token-lsst-sqre-sciplat-lab,secret/rubin/rubin-jenkins-control-dev/github-jenkins-versiondb,secret/rubin/rubin-jenkins-control-dev/github-jenkins,secret/rubin/rubin-jenkins-control-dev/sqre-osx,secret/rubin/rubin-jenkins-control-dev/github_backup,secret/rubin/rubin-jenkins-control-dev/squash-api-user,secret/rubin/rubin-jenkins-control-dev/dockerhub-sqreadmin,secret/rubin/rubin-jenkins-control-dev/ltd-keeper,secret/rubin/rubin-jenkins-control-dev/google_archive_registry_sa,secret/rubin/rubin-jenkins-control-dev/github-oauth,secret/rubin/rubin-jenkins-control/sqre-osx,secret/rubin/rubin-jenkins-control-dev/sqre-osx-dev,secret/rubin/rubin-jenkins-control-dev/sqre-mini,secret/rubin/rubin-jenkins-control-dev/rubinobs-dm,secret/rubin/rubin-jenkins-control-dev/gs-eups-push,secret/rubin/rubin-jenkins-control-dev/weka-s3/testdata-ci-lsst,secret/rubin/rubin-jenkins-control-dev/ltd-mason-aws,secret/sonarqube/jenkins-token
   # Set min/max heap here if needed with:
@@ -998,29 +998,29 @@ controller:
               namespace: "jenkins-dev"
               serverCertificate: |
                 -----BEGIN CERTIFICATE-----
-                MIIELDCCApSgAwIBAgIQICQW7ydozN/v4/4rg+fm+zANBgkqhkiG9w0BAQsFADAv
-                MS0wKwYDVQQDEyRjZTBkN2YyNy0zOTVmLTQ4MWQtOGE3NS1hNmJhZTEzMWUxOTAw
-                IBcNMjIwODE0MTEzODU1WhgPMjA1MjA4MDYxMjM4NTVaMC8xLTArBgNVBAMTJGNl
-                MGQ3ZjI3LTM5NWYtNDgxZC04YTc1LWE2YmFlMTMxZTE5MDCCAaIwDQYJKoZIhvcN
-                AQEBBQADggGPADCCAYoCggGBALzAq3TXjP8UGSlIpSPZlkTgLKNwXTI9ijEqOc5v
-                TNNETKfWp0mKziS6iZREzsTnSAdWJZXx++4zWSfQ7dHMieHJ/7bZS64J3Pm7NzWl
-                FOzCt+EM6TLz+seNTIBG84kIC6atJG8DYUULk1SuQdeoNLeT2FIQUbjcoIiV5DXq
-                CMQsV0aOtUF7MoTWXJsc0p2wHzabmBv5AZNiYeycRkzSCmWmlt/AqAp/1QZT/8gh
-                0YA+H943Pohu1aEdyobX0pquxDJPXoA30LQlWeogFce2MQx4rBZ7Qh29O8HdGyxc
-                FXVUUt+WBsksEWU8il85xIYKNOeHyBgKB9ZUzGnzUSjCNJ9KAT0ehTpYEAQPjm5/
-                o1gEnptlk490LwtSrZ8GXUvSgaIlwgevZyiOkuNV193SYouJar3XwH7vUWXRE+K+
-                HUnrLOPu6nJZG16g40b/G3RS76ubBfvtCt3Iz6XKpcYOEPn71YC5nIc5g5Q+4Ro5
-                5aU+/Fla1LaPVdTQMXJ9x5V0TQIDAQABo0IwQDAOBgNVHQ8BAf8EBAMCAgQwDwYD
-                VR0TAQH/BAUwAwEB/zAdBgNVHQ4EFgQUZLrqgbF4IawuRlW1RenkAIg2/VkwDQYJ
-                KoZIhvcNAQELBQADggGBAJzOw89uUq3ArzSuy+NMn6jgLwIWJP9fVyZOgmCs4Eff
-                Ky1p4LpG6yJtO/GvldV3Kro6cJ/51posKIr8uZtoKs2e7uScw0kyvy3AMSYaIr50
-                Rf20wQ3jJVnt2IZb8cWfKyzi4G5KsgfM845iEgv5JiPvKJSgf0e/dPu+5eilr5OW
-                J/yypIULk7zjrbhzo8Bgd2TVk4OTzj/bLqeNCNXiAmCT1ymuC/DLbd8mzCULxKUW
-                +rdjjFkxn9PsdAu8Fb+8yyRSjeX7BJjpTe8bi7s51zbIfGDZiWCqMdR6XF3S1ad6
-                REzqNfHw1JKLGvcIDw6So76TgfHlcfkU0OHS58UPLysgOaAjGDcLg8QzwVYLAdDg
-                Kcv9aLCYS3iQPZ4tNrmhmk3Gn3c/xu4+R/hXXl98KfNdD+9UU+yOzmWrmkm6Bt3v
-                a6KPVQH5DCpYEy3LkCfR8mqcBs8uADF5ZrLEO1/8OJgFV1Y1mfOr/hAeqYFqTHOD
-                OEDrlY6S0hlzwHS+VNgCQA==
+                MIIELTCCApWgAwIBAgIRAKWvH23CmAQNPcxemO8r32MwDQYJKoZIhvcNAQELBQAw
+                LzEtMCsGA1UEAxMkNzNlYTQ3OTItZTUyNC00NDUzLTkyYjEtOTQ5Mzc4M2VkMjIx
+                MCAXDTI2MTIyOTAzMzMyM1oYDzIwNTYxMjIxMDQzMzIzWjAvMS0wKwYDVQQDEyQ3
+                M2VhNDc5Mi1lNTI0LTQ0NTMtOTJiMS05NDkzNzgzZWQyMjEwggGiMA0GCSqGSIb3
+                DQEBAQUAA4IBjwAwggGKAoIBgQDD9N9fE6eQY1bJi8QJ3HKMP6GmCgI39miVB1Cq
+                j+FSkEKr4EFMgoRd5WQD/J1iL7qLy368xgNxyfL2h2eae/59HgN3NGgXCOWE/nQx
+                UF4/RMdo6MKsmU9jeUd+rQ9MwVuwUYQulFNaFl6MtbNyoTJa7dO3eK1c1EiqJ4JV
+                Mpe/939whhY4FE127cnm+jA8FywfwBXa0/Wuja94Uy6bBTRq3f9HLvuPQuElOULd
+                6ZjoSBeKGDm6wmJK8HSkcFFhClb8SsTHPE4qtckj22MQKXRe/zqCa2HQExFa6N3w
+                fgPxRDrPwXcftZsLEzsfJoYejc93QRGrAIAqrUGGkDEDiFJfY1QyE2rYyp1DAg/J
+                Jexp5yz87OrYrbm5Wo1oOGC/LP/GChLqBN6500Je2zSBrT/JiX3pTe9znqAKQXNS
+                C0aGaflQnSchhIJoPsI/GQyeyj1kfITqzc4Xi6FBAMJkiqIJPVBymXpzhzoX8hEn
+                fGzWWDfuYWgTdmAGpwqqdEDcDX8CAwEAAaNCMEAwDgYDVR0PAQH/BAQDAgIEMA8G
+                A1UdEwEB/wQFMAMBAf8wHQYDVR0OBBYEFPLPDPmhfOCmX/8H9dZl0CKQcH20MA0G
+                CSqGSIb3DQEBCwUAA4IBgQBpVPkqPqjgA6fetpyydun/Ggg3OTqMTsqSqFByQVcy
+                T2Jg4Juw+s68g09SZ/MmsbeLhPdbPXwZWZo0C1jD9IR72FpKRFim52wX80+mh2Mn
+                1o51ccUscNHbs77pHbQa9axo3iZSWPPe76qs49NnYKYuzxQKHDxAYqCfE9lX358Q
+                x0ZVUdPGmhnfumB/9oiO575Knnc+hoEFM1xaBMDOhwG7PUpS5UQCjuDyMyJcKQI/
+                ncN5W/Zpsvcdsv7d7PKUbDQ0BbsdIhbNHz0tttHysopJc1vl3GeIxSrRQo7wFRMi
+                nsYldY7sFsjUd7omMKpE5cmqVfAvoLNMmauN1Vss3litjzLVQ1wNQraDPXWZqC9A
+                OqHdbHvWr3CgGOpTj8hbuUa9P48bReNcl+fLanMwEkVRbzDBLPaVxcr31hJrT3//
+                TmqkKdA7h7RsXkMGTqVzZ6736YcShyf8HRVrU/MRjD7Ua04ZbfhDrVn+AR16D5aq
+                ZSdimI/pDi5TV7I2P/kHztM=
                 -----END CERTIFICATE-----
               serverUrl: "https://kubernetes.default"
               templates:
