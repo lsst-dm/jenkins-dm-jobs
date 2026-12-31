@@ -64,7 +64,7 @@ canonical:
     label: snowflake-0
   workspace: snowflake/release
 #
-# build stack env -- used by release/docker/{build-stack}
+# build stack env -- used by release/build-stack
 #
 build_stack:
   lsstsw_config:
@@ -133,7 +133,7 @@ shebangtron:
 #
 # docker releases of scipipe/lsst_distrib
 #
-# XXX this is currently release/docker/build-stack but should be renamed to not
+# XXX this is currently release/build-stack but should be renamed to not
 # use 'stack'
 scipipe_release:
   dockerfile:

@@ -3,7 +3,7 @@ import org.yaml.snakeyaml.Yaml
 
 def scipipe = new Yaml().load(readFileFromWorkspace('etc/scipipe/build_matrix.yaml'))
 
-def p = new Plumber(name: 'release/docker/build-stack', dsl: this)
+def p = new Plumber(name: 'release/build-stack', dsl: this)
 p.pipeline().with {
   description('Constructs docker images with EUPS tarballs.')
 

@@ -13,9 +13,9 @@ node('jenkins-manager') {
 }
 
 notify.wrap {
-  def infraJob = 'sqre/infra/infra-monthly'
+  def infraJob = 'infra/infra-daily'
 
-  stage('run infra-monthly') {
+  stage('run infra-daily') {
     build job: infraJob
   }
 } // notify.wrap

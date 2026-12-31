@@ -1,6 +1,6 @@
 import util.Plumber
 
-def p = new Plumber(name: 'sqre/infra/documenteer', dsl: this)
+def p = new Plumber(name: 'release/documenteer', dsl: this)
 p.pipeline().with {
   description('Build and publish documenteer/sphinx based docs.')
   

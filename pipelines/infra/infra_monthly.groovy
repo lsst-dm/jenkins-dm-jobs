@@ -16,18 +16,16 @@ notify.wrap {
   def retries = 3
 
   def run = {
-    parallel(
-      'tag-monger': {
-        triggerJob name: 'sqre/infra/tag-monger', retries: retries
-      },
-      // newinstall FROMs the scipipe base image, so the two run in sequence;
-      // a base-image failure skips newinstall rather than building it on a
-      // stale base.
-      'images': {
-        triggerJob name: 'sqre/infra/build-docker-scipipe-base', retries: retries
-        triggerJob name: 'sqre/infra/build_docker_newinstall', retries: retries
-      },
-    )
+    def tasks = [:]
+
+    triggerJob trigger: tasks,
+      name: 'infra/build-jenkins-swarm-client',
+      parameters: [
+        booleanParam(name: 'NO_PUSH', value: false),
+        booleanParam(name: 'LATEST', value: true),
+      ]
+
+    parallel tasks
   } // run
 
   timeout(time: 24, unit: 'HOURS') {
@@ -38,8 +36,10 @@ notify.wrap {
 } // notify.wrap
 
 def triggerJob(Map args) {
-  retry(args.retries) {
-    build job: args.name,
-      parameters: args.parameters
+  args.trigger[args.name] = {
+    retry(args.retries) {
+      build job: args.name,
+        parameters: args.parameters
+    }
   }
 }

@@ -1,6 +1,6 @@
 import util.Plumber
 
-def p = new Plumber(name: 'sqre/infra/build-docker-scipipe-base', dsl: this)
+def p = new Plumber(name: 'infra/build-docker-scipipe-base', dsl: this)
 p.pipeline().with {
   description('Constructs the docker-scipipe AlmaLinux 9 base image (amd64 + arm64) that docker-newinstall builds on.')
 

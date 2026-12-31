@@ -1,7 +1,7 @@
 import util.Plumber
 
 def p = new Plumber(
-  name: 'sqre/infra/sonar-scan',
+  name: 'release/sonar-scan',
   dsl: this
 )
 p.pipeline().with {

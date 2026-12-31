@@ -306,7 +306,7 @@ def void verifyDataset(Map p) {
  * Trigger jenkins-node-cleanup (disk space) and wait for it to complete.
  */
 def void runNodeCleanup() {
-  build job: 'sqre/infra/jenkins-node-cleanup',
+  build job: 'infra/jenkins-node-cleanup',
     wait: true
 }
 

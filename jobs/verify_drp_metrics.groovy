@@ -1,6 +1,6 @@
 import util.Plumber
 
-def p = new Plumber(name: 'sqre/verify_drp_metrics', dsl: this)
+def p = new Plumber(name: 'scipipe/verify_drp_metrics', dsl: this)
 p.pipeline().with {
   description('Execute verify_drp_metrics and ship the results to SQuaSH.')
 

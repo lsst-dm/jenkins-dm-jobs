@@ -2537,7 +2537,7 @@ def String buildcacheRepo(String name) {
 }
 
 def Object runIndexUpdate(){
-  def job = 'sqre/infra/update_indexjson'
+  def job = 'release/update_indexjson'
   build(
     job: job,
     parameters:[
@@ -2554,10 +2554,10 @@ def Object runIndexUpdate(){
 }
 
 /**
- * run `release/docker/build-stack` job and parse result
+ * run `release/build-stack` job and parse result
  *
  * @param p.job Name of job to trigger. Defaults to
- *        `release/docker/build-stack`.
+ *        `release/build-stack`.
  * @param p.parameters.PRODUCTS String. Required.
  * @param p.parameters.EUPS_TAG String. Required.
  * @param p.parameters.MANIFEST_ID String. Required.
@@ -2573,7 +2573,7 @@ def Object runBuildStack(Map p) {
     'parameters',
   ])
   p = [
-    job: 'release/docker/build-stack',
+    job: 'release/build-stack',
   ] + p
 
   // validate p.parameters Map
