@@ -3,7 +3,7 @@ import org.yaml.snakeyaml.Yaml
 
 def scipipe = new Yaml().load(readFileFromWorkspace('etc/scipipe/build_matrix.yaml'))
 
-def p = new Plumber(name: 'sqre/infra/update_indexjson', dsl: this)
+def p = new Plumber(name: 'release/update_indexjson', dsl: this)
 p.pipeline().with {
   description('Update index.json file for gcp bucket')
 

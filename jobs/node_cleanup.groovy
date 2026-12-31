@@ -1,7 +1,7 @@
 import util.Common
 Common.makeFolders(this)
 
-job('sqre/infra/jenkins-node-cleanup') {
+job('infra/jenkins-node-cleanup') {
   parameters {
     stringParam('CLEANUP_THRESHOLD', '200', 'minimum free space remaining on a node, in GiB, to trigger a cleanup')
     booleanParam('FORCE_CLEANUP', false, 'Force cleanup of node workspace(s) regardless of free space remaining threshold. Note that the workspace of active jobs *will not* be cleaned up.')

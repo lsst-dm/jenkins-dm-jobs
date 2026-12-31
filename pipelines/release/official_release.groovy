@@ -213,7 +213,7 @@ notify.wrap {
       retry(retries) {
         // based on lsstsqre/stack image
         build(
-          job: 'sqre/infra/build-sciplatlab',
+          job: 'release/build-sciplatlab',
           parameters: [
             string(name: 'TAG', value: eupsTag),
           ],
@@ -227,7 +227,7 @@ notify.wrap {
         retry(1) {
           // based on lsstsqre/stack image
           build(
-            job: 'sqre/verify_drp_metrics',
+            job: 'scipipe/verify_drp_metrics',
             parameters: [
               string(name: 'DOCKER_IMAGE', value: stackResults.image),
               string(name: 'ARCHITECTURE', value: arch),
@@ -264,7 +264,7 @@ notify.wrap {
     triggerMe['doc build'] = {
       retry(retries) {
         build(
-          job: 'sqre/infra/documenteer',
+          job: 'release/documenteer',
           parameters: [
             string(name: 'EUPS_TAG', value: eupsTag),
             string(name: 'LTD_SLUG', value: eupsTag),
