@@ -8,7 +8,7 @@ class CleanBuild {
   String products
   String refs = ''
   Boolean buildDocs = false
-  String cron = 'H 19 * * *'
+  String cron = ''
   String buildConfig = 'scipipe-lsstsw-matrix'
   Object seedJob
 
