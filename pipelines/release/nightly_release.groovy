@@ -20,7 +20,7 @@ notify.wrap {
   String day   = params.DAY.padLeft(2, "0")
   if (year == "0000"){
       def now = new Date()
-      year = now.format("YYYY")
+      year = now.format("yyyy")
       month = now.format("MM")
       day = now.format("dd")
   }
